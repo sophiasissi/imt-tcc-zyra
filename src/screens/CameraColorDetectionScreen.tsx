@@ -164,6 +164,9 @@ function CameraWarning({ message }: CameraWarningProps) {
 export function CameraColorDetectionScreen({ navigation }: Props) {
   const cameraRef = useRef<CameraView | null>(null);
   const isDetectingRef = useRef(false);
+  // Só o instante da foto do loop de cor. A câmera fica livre antes da
+  // resposta da visão, então a captura não precisa esperar a rede.
+  const isFotografandoLoopRef = useRef(false);
   const isCapturingPhotoRef = useRef(false);
   const isValidatingClothingRef = useRef(false);
   const isScreenActiveRef = useRef(true);
@@ -245,12 +248,18 @@ export function CameraColorDetectionScreen({ navigation }: Props) {
       // a foto passava a conter muito mais cena do que o usuário via — e o
       // recorte central acabava misturando parede, fundo e sombra, cuja média
       // é sempre cinza. A flag também descarta o `quality`.
-      const photo = await cameraRef.current.takePictureAsync({
-        quality: 0.3,
-        base64: false,
-        // Sem o clique a cada 800 ms (Android).
-        shutterSound: false,
-      });
+      isFotografandoLoopRef.current = true;
+      let photo;
+      try {
+        photo = await cameraRef.current.takePictureAsync({
+          quality: 0.3,
+          base64: false,
+          // Sem o clique a cada 800 ms (Android).
+          shutterSound: false,
+        });
+      } finally {
+        isFotografandoLoopRef.current = false;
+      }
 
       if (!photo?.uri || !isScreenActiveRef.current) {
         return;
@@ -343,9 +352,11 @@ export function CameraColorDetectionScreen({ navigation }: Props) {
     };
   }, [permission?.granted, isCameraReady, isFocused, detectCurrentColor]);
 
-  // Espera a leitura de cor e a troca de lente em andamento terminarem.
+  // Espera a foto da leitura de cor e a troca de lente em andamento terminarem.
+  // A resposta da visão não conta: com a rede lenta, a espera de ~1 s acabava
+  // e aparecia "Câmera preparando" com a câmera já livre.
   function isCameraOcupada() {
-    return isDetectingRef.current || isTrocandoLenteRef.current;
+    return isFotografandoLoopRef.current || isTrocandoLenteRef.current;
   }
 
   async function waitForCurrentColorDetection() {
@@ -418,8 +429,8 @@ export function CameraColorDetectionScreen({ navigation }: Props) {
   }
 
   /**
-   * Pede a permissão das fotos antes de abrir a galeria (pedido da Sophia em
-   * 09/10/2026; o seletor do sistema funcionaria sem ela). No iOS, "acesso
+   * Pede a permissão das fotos antes de abrir a galeria (o seletor do sistema
+   * funcionaria sem ela, mas assim a pessoa sabe o que liberou). No iOS, "acesso
    * limitado" também vale: a pessoa escolhe as fotos que o app pode ver.
    *
    * Recusada de vez, só os Ajustes do celular liberam: o popup leva até lá.
