@@ -29,7 +29,12 @@ export type RespostaLook =
       faltamSuperiores: number;
       faltamInferiores: number;
     }
-  | { tipo: 'PERGUNTA' | 'FORA_DE_ESCOPO' | 'CONVERSA'; mensagem: string }
+  | {
+      tipo: 'PERGUNTA' | 'FORA_DE_ESCOPO' | 'CONVERSA';
+      mensagem: string;
+      /** O usuário respondeu "não" para "Quer que eu salve esse look?". */
+      recusouSalvar?: boolean;
+    }
   /** O usuário respondeu "sim" para "Quer salvar esse look?". */
   | {
       tipo: 'SALVO';

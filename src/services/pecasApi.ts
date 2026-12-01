@@ -256,26 +256,6 @@ export type CadastrarPecaInput = {
   colorAddSymbol?: string | null;
 };
 
-export type AtualizarPecaInput = Partial<
-  Pick<
-    Peca,
-    | 'categoria'
-    | 'manga'
-    | 'cano'
-    | 'estilo'
-    | 'estampa'
-    | 'ocasioes'
-    | 'aquecimento'
-    | 'material'
-    | 'corNome'
-    | 'hex'
-    | 'colorAddSymbol'
-    | 'corSecundariaNome'
-    | 'hexSecundario'
-    | 'colorAddSymbolSecundario'
-  >
->;
-
 /**
  * Cadastra a peça. O back guarda a foto no S3, analisa a peça (a única etapa
  * paga) e grava no banco — nessa ordem, e só segue se a anterior der certo.
@@ -307,18 +287,6 @@ export function cadastrarPeca(input: CadastrarPecaInput, token: string) {
 
 export function listarPecas(token: string) {
   return apiRequest<Peca[]>('/pecas', { token });
-}
-
-export function atualizarPeca(
-  id: string,
-  dados: AtualizarPecaInput,
-  token: string,
-) {
-  return apiRequest<Peca>(`/pecas/${id}`, {
-    method: 'PATCH',
-    body: JSON.stringify(dados),
-    token,
-  });
 }
 
 /** Exclui a peça, a foto no S3 e os looks salvos que a usam. */

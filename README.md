@@ -30,42 +30,41 @@ O ZYRA surge como uma solução tecnológica para esse problema.
 
 ## 🚀 Funcionalidades principais
 
-- 📸 **Identificação de cores em tempo real** (via câmera)
-- 👕 **Closet virtual inteligente**
-- 🎨 **Integração com sistema ColorADD**
-- 🤖 **Sugestão automática de looks**
-- 💬 **Chat com IA para interação natural**
-- 🛍️ **Auxílio na compra de roupas**
-- 🎯 **Personalização por paleta acessível**
-- ♿ **Interface inclusiva e acessível**
+- 📸 **Identificação de cores em tempo real** pela câmera, com o nome da cor e o símbolo **ColorADD** (também serve na loja, na hora de comprar)
+- 👕 **Armário virtual**: a peça é cadastrada a partir de uma foto, e a IA descreve categoria, cor, tecido e ocasiões
+- 💬 **Chat de looks**: a pessoa pede um look por ocasião ("look para trabalhar amanhã") e recebe uma combinação só com as próprias peças, considerando a previsão do tempo
+- 🖼️ **Galeria de looks salvos**
+- 🎨 **Guia do código ColorADD**, usado com autorização do autor, Miguel Neiva
+- ♿ **Interface acessível**: a cor nunca é informada só pela cor (nome + símbolo + alto contraste, WCAG 2.2)
+- 🔒 **Privacidade**: consentimento para o dado de saúde (LGPD), política de privacidade, termos de uso e exclusão da conta pelo app
 
 ---
 
 ## 🧠 Tecnologias utilizadas
 
-### 📱 Front-end
+### 📱 Front-end (este repositório)
 
-- React Native
-- Expo
+- React Native 0.88 com Expo SDK 58
 - TypeScript
 
-### ⚙️ Back-end
+### ⚙️ Back-end ([`imt-tcc-zyra-back`](https://github.com/sophiasissi/imt-tcc-zyra-back))
 
-- Node.js
-- NestJS
+- Node.js com NestJS
+- PostgreSQL com Prisma
 
 ### ☁️ Infraestrutura
 
-- AWS (RDS, S3, Cognito)
+- AWS Cognito (login), S3 (fotos) e SES (e-mails)
 
 ### 🤖 Inteligência Artificial
 
-- OpenAI API
+- OpenAI (gpt-4.1-mini): descrição da peça e interpretação do pedido no chat
+- Motor de regras próprio para montar o look
 
-### 👁️ Visão Computacional
+### 👁️ Visão Computacional ([`imt-tcc-zyra-vision`](https://github.com/sophiasissi/imt-tcc-zyra-vision))
 
-- Python
-- OpenCV
+- Python com FastAPI
+- OpenCV e k-means (cor), CLIP (validação da peça) e U2-Net (remoção do fundo)
 
 ---
 
@@ -74,16 +73,35 @@ O ZYRA surge como uma solução tecnológica para esse problema.
 O projeto segue uma arquitetura modular:
 
 ```txt
-Mobile App (React Native)
-        ↓
-Backend API (NestJS)
-        ↓
- ├── AWS Cognito (Autenticação)
- ├── AWS S3 (Armazenamento de imagens)
- ├── Banco de dados (AWS RDS)
- ├── OpenAI API (IA)
- └── Serviço de visão computacional (Python/OpenCV)
+App mobile (Expo / React Native)
+   │                          │
+   │ câmera, com o login      │ conta, armário, chat
+   ▼                          ▼
+Visão (FastAPI)  ◄────────  Back (NestJS)
+ ├── cor (OpenCV)   chave     ├── AWS Cognito (login)
+ ├── CLIP             do      ├── AWS S3 (fotos)
+ ├── U2-Net          back     ├── PostgreSQL (Prisma)
+ └── OpenAI (peça)            ├── OpenAI (chat)
+                              └── Open-Meteo (clima)
 ```
+
+A câmera fala direto com a visão, para a cor aparecer a cada 0,8 s sem passar pelo back. A visão só atende quem está logado no app ou o back.
+
+---
+
+## ▶️ Como rodar
+
+Pré-requisitos: Node 24, o app **Expo Go** (SDK 58) no celular, e o back e a visão rodando no computador (instruções nos READMEs de cada um).
+
+```bash
+npm install
+cp .env.example .env   # e troque o IP pelo do computador
+npx expo start -c
+```
+
+Leia o QR code com o celular, que precisa estar na mesma rede do computador.
+
+Qualidade: `npx tsc --noEmit` e `npm run lint`.
 
 ---
 

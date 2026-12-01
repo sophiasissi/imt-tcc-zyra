@@ -15,14 +15,14 @@ import { VERSAO_TERMOS_POR_EXTENSO } from '../constants/termos';
 type Props = NativeStackScreenProps<RootStackParamList, 'PoliticaPrivacidade'>;
 
 /**
- * Política de privacidade (LGPD). Rascunho escrito em 09/10/2026 a partir do
- * que o código faz de verdade; precisa da revisão da Sophia e do Gustavo.
+ * Política de privacidade (LGPD), escrita a partir do que o código faz de
+ * verdade.
  *
  * Cada frase descreve um fluxo real. Ao mudar um fluxo, mude a frase:
  *  - senha: só no Cognito (AWS), nunca no banco;
  *  - fotos das peças: S3 privado (AWS, us-east-2), exibidas por URL assinada;
  *    o tipo, o estilo e a estampa saem do gpt-4.1-mini (OpenAI), na visão;
- *  - câmera: o quadro vai para a API de visão e não é guardado;
+ *  - câmera: o quadro vai para a API de visão (só com login) e não é guardado;
  *  - chat: o texto vai para a OpenAI (back, interpretar-pedido) e não é
  *    guardado nem registrado em log; só os looks salvos ficam no banco;
  *  - tipo de daltonismo: só com consentimento (ConsentimentoSaude e

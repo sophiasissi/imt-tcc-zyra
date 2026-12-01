@@ -1,9 +1,7 @@
 import { File, Paths } from 'expo-file-system';
 
-import {
-  fetchWithTimeout,
-  isNetworkErrorMessage,
-} from '../utils/fetchWithTimeout';
+import { isNetworkErrorMessage } from '../utils/fetchWithTimeout';
+import { fetchComLogin } from './api';
 import { photoFormDataPart, TipoDeImagem } from '../utils/photoUpload';
 
 // O /detect-color e o /validate-clothing respondem em menos de um segundo na
@@ -55,7 +53,8 @@ async function postImageFile<TResponse>(
   let response: Response;
 
   try {
-    response = await fetchWithTimeout(
+    // A visão só atende quem está logado: o token vai junto em cada foto.
+    response = await fetchComLogin(
       url,
       {
         method: 'POST',
@@ -148,7 +147,7 @@ export async function removeBackgroundFromImage(
   );
 
   try {
-    const response = await fetchWithTimeout(
+    const response = await fetchComLogin(
       `${VISION_API_URL}/remove-background`,
       { method: 'POST', body: formData, headers: { Accept: 'image/webp' } },
       REMOVE_BACKGROUND_TIMEOUT_MS,

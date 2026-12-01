@@ -3,9 +3,9 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 /**
  * Imagens menores antes de irem para a visão pela rede.
  *
- * Em 20/10/2026, a câmera mandava a foto inteira (12 MP) a cada 0,8 s para
- * ler a cor, e o cadastro mandava a mesma foto três vezes (validação, cor e
- * fundo). Num Wi-Fi de 2,4 GHz isso estourava os 10 s de espera.
+ * Sem isso, a câmera mandaria a foto inteira (12 MP) a cada 0,8 s para ler a
+ * cor, e o cadastro mandaria a mesma foto três vezes (validação, cor e fundo):
+ * num Wi-Fi de 2,4 GHz, isso estourava os 10 s de espera.
  */
 
 // Mesmo recorte que a visão faz (CROP_RATIO em detect_color.py): um quadrado

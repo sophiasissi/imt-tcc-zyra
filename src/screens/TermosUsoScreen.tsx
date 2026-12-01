@@ -14,9 +14,8 @@ import { VERSAO_TERMOS_POR_EXTENSO } from '../constants/termos';
 type Props = NativeStackScreenProps<RootStackParamList, 'TermosUso'>;
 
 /**
- * Termos de uso. Rascunho escrito em 09/10/2026; precisa da revisão da Sophia
- * e do Gustavo. O cadastro (RegisterStartScreen) diz que a pessoa concorda
- * com eles.
+ * Termos de uso. O cadastro (RegisterStartScreen) diz que a pessoa concorda
+ * com eles; ao mudar o texto, atualize a VERSAO_TERMOS.
  */
 export function TermosUsoScreen({ navigation }: Props) {
   return (

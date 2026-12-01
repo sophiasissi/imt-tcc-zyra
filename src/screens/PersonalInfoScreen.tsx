@@ -39,7 +39,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'PersonalInfo'>;
 
 /**
  * Nome, e-mail e data de nascimento são só leitura: o e-mail é o login, e o
- * nome e a data não mudam (decisão de 08/10/2026).
+ * nome e a data não mudam.
  */
 type EditableField = 'genero' | 'tipoDaltonismo' | 'nivelDificuldadeLooks';
 
