@@ -1130,9 +1130,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    // Espaço mínimo entre o título e os botões: em celular estreito, os três
+    // botões (Galeria, filtro, Selecionar) empurravam o título até encostar.
+    gap: 12,
     marginBottom: 24,
   },
   closetTitle: {
+    // Encolhe e quebra a linha se faltar espaço, em vez de encostar nos botões.
+    flexShrink: 1,
     color: theme.colors.white,
     fontFamily: theme.fonts.regular,
     fontSize: 14,
@@ -1166,6 +1171,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    // Os botões mantêm o tamanho; quem cede espaço é o título.
+    flexShrink: 0,
   },
   deleteContainer: {
     position: 'absolute',
