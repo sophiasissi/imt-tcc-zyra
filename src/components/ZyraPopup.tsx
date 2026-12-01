@@ -49,8 +49,8 @@ type Props = ZyraPopupConfig & {
    */
   modal?: boolean;
   /**
-   * Tocar no fundo escuro, fora do cartão, chama `onClose` (pedido da Sophia,
-   * 10/11/2026: sair do "Salvar este look?" tocado sem querer). Desligado por
+   * Tocar no fundo escuro, fora do cartão, chama `onClose` (para sair de um
+   * "Salvar este look?" aberto sem querer). Desligado por
    * padrão: em alguns avisos a pessoa precisa escolher um botão.
    */
   closeOnBackdropPress?: boolean;

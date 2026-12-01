@@ -20,8 +20,8 @@ function capitalizar(texto: string) {
 }
 
 /**
- * Faixa de categorias do armário, rolando para o lado. Uma categoria por vez
- * (pedido da Sophia, 23/10/2026): tocar em outra troca o filtro, e "Todas"
+ * Faixa de categorias do armário, rolando para o lado. Uma categoria por vez:
+ * tocar em outra troca o filtro, e "Todas"
  * volta a mostrar o armário inteiro. Cada opção mostra quantas peças a pessoa
  * tem dela.
  */

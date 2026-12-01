@@ -38,8 +38,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Permissions'>;
  * consegue retirar a própria permissão: isso só se faz nos Ajustes do
  * celular, e por isso o botão leva até lá.
  *
- * Câmera e fotos pedem permissão (as fotos, por decisão da Sophia em
- * 09/10/2026: a CameraColorDetectionScreen pede antes de abrir a galeria).
+ * Câmera e fotos pedem permissão (as fotos, porque a
+ * CameraColorDetectionScreen pede antes de abrir a galeria).
  * A localização é pedida pelo chat na primeira mensagem, para a previsão do
  * tempo; sem ela, o chat funciona igual, só sem o clima.
  */

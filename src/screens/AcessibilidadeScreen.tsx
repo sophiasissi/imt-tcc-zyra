@@ -20,12 +20,11 @@ const REVISADO_EM = 'outubro de 2026';
  * Declaração de acessibilidade do ZYRA, no formato recomendado pelo W3C
  * (https://www.w3.org/WAI/planning/statements/): compromisso, recursos,
  * padrão de referência, limitações conhecidas, versão e data. Só o que
- * interessa a quem usa o app (revisão da Sophia em 09/10/2026).
+ * interessa a quem usa o app.
  *
- * Falta o contato para relatar problemas, que o W3C pede: a Sophia vai
- * definir o e-mail depois (08/10/2026).
+ * Falta o contato para relatar problemas, que o W3C pede.
  *
- * As limitações vêm das avaliações reais da câmera (ver CLAUDE.md da visão).
+ * As limitações vêm das avaliações reais da câmera (tests/eval da visão).
  * Ao corrigir uma delas, tire-a daqui.
  */
 export function AcessibilidadeScreen({ navigation }: Props) {

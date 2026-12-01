@@ -5,9 +5,8 @@ import * as Location from 'expo-location';
  * Localização aproximada para a previsão do tempo do chat. O back usa só para
  * consultar o clima; nada é salvo.
  *
- * Sem ela, o look sai sem previsão (30/11/2026: no pedido de academia, o GPS
- * não respondeu e o chat perguntou "frio ou calor?"). Por isso o chat tenta de
- * tudo antes de desistir, sempre pelos pop-ups do próprio sistema:
+ * Sem ela, o look sai sem previsão. Por isso o chat tenta de tudo antes de
+ * desistir, sempre pelos pop-ups do próprio sistema:
  *   1. ao abrir o chat, já pede a permissão e aquece o GPS (`prepararLocalizacao`);
  *   2. localização do aparelho desligada: no Android, o pop-up do sistema que
  *      liga a localização; no iPhone não existe esse pop-up, só os Ajustes;
