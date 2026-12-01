@@ -9,7 +9,12 @@ import {
   useState,
 } from 'react';
 
-import { ApiError, apiRequest, setTokenRefresher } from '../services/api';
+import {
+  ApiError,
+  apiRequest,
+  setTokenProvider,
+  setTokenRefresher,
+} from '../services/api';
 import {
   clearAuthTokens,
   getAuthTokens,
@@ -194,6 +199,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
     return () => setTokenRefresher(null);
   }, [renovarTokenParaRequisicoes]);
+
+  // A API de visão também exige o login: ela lê o token daqui a cada foto.
+  useEffect(() => {
+    setTokenProvider(() => tokensEmUso.current?.accessToken ?? null);
+
+    return () => setTokenProvider(null);
+  }, []);
 
   const fetchProfile = useCallback(async (accessToken: string) => {
     const profile = await apiRequest<UserProfile>('/users/me', {

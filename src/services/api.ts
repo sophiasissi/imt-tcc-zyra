@@ -111,6 +111,49 @@ export function setTokenRefresher(refresher: TokenRefresher | null) {
   refreshAuthToken = refresher;
 }
 
+/** Access token de quem está logado agora (o da memória, sem ler o keychain). */
+type TokenProvider = () => string | null;
+
+let lerTokenAtual: TokenProvider | null = null;
+
+export function setTokenProvider(provider: TokenProvider | null) {
+  lerTokenAtual = provider;
+}
+
+/**
+ * fetch para a API de visão com o login de quem usa o app. A visão só atende
+ * quem está logado (ou o back, com a chave dele), para ninguém no mesmo Wi-Fi
+ * conseguir usá-la. Token vencido (401): renova uma vez e repete, como o
+ * apiRequest faz com o back.
+ */
+export async function fetchComLogin(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  const comToken = (token: string | null): RequestInit => ({
+    ...init,
+    headers: {
+      ...(init.headers as Record<string, string> | undefined),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+
+  const token = lerTokenAtual?.() ?? null;
+  const response = await fetchWithTimeout(url, comToken(token), timeoutMs);
+
+  const renovador = refreshAuthToken;
+  if (response.status === 401 && token && renovador) {
+    const novoToken = await renovador();
+
+    if (novoToken && novoToken !== token) {
+      return fetchWithTimeout(url, comToken(novoToken), timeoutMs);
+    }
+  }
+
+  return response;
+}
+
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestOptions = {},
