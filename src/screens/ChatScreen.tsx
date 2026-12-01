@@ -105,8 +105,8 @@ type DialogoSalvar =
    */
   | { tipo: 'erro'; mensagem: string; podeTentarDeNovo: boolean }
   /**
-   * O look já estava na galeria (pedido da Sophia, 10/11/2026: antes o aviso
-   * passava despercebido). saindo: veio do "Salvar este look?" da saída; depois
+   * O look já estava na galeria (num pop-up, porque um aviso discreto passava
+   * despercebido). saindo: veio do "Salvar este look?" da saída; depois
    * do OK, volta para a Home.
    */
   | { tipo: 'jaSalvo'; saindo: boolean };
@@ -234,6 +234,9 @@ export function ChatScreen({ navigation, route }: Props) {
   // O look na tela já foi salvo pela conversa ("sim" para "Quer salvar esse
   // look?"): aí a seta de voltar não pergunta de novo.
   const lookJaSalvo = React.useRef(false);
+  // A pessoa respondeu "não" para salvar o look na tela: a seta de voltar
+  // também não pergunta de novo. Volta a falso com um look novo.
+  const salvarRecusado = React.useRef(false);
 
   const { tokens } = useAuth();
   const accessToken = tokens?.accessToken ?? null;
@@ -267,7 +270,7 @@ export function ChatScreen({ navigation, route }: Props) {
       text: 'Qual a ocasião para hoje?',
     },
   ]);
-  // Aviso de localização (30/11/2026): aparece só quando os pop-ups do
+  // Aviso de localização: aparece só quando os pop-ups do
   // sistema não resolvem. O envio fica esperando a escolha da pessoa.
   const [avisoLocalizacao, setAvisoLocalizacao] =
     React.useState<MotivoSemLocalizacao | null>(null);
@@ -514,7 +517,8 @@ export function ChatScreen({ navigation, route }: Props) {
     if (
       isLookReadyRef.current &&
       lookPecas.length > 0 &&
-      !lookJaSalvo.current
+      !lookJaSalvo.current &&
+      !salvarRecusado.current
     ) {
       Keyboard.dismiss();
       setDialogoSalvar({ tipo: 'pergunta' });
@@ -887,8 +891,8 @@ export function ChatScreen({ navigation, route }: Props) {
     setIsGenerating(true);
     Keyboard.dismiss();
     // Fechar o teclado confirma a autocorreção pendente, e o iOS manda o texto
-    // de volta depois do clear() acima (10/11/2026: a mensagem continuava no
-    // campo depois de enviada). Limpa de novo quando o teclado já fechou.
+    // de volta depois do clear() acima (a mensagem continuava no campo depois
+    // de enviada). Limpa de novo quando o teclado já fechou.
     setTimeout(() => inputRef.current?.clear(), 150);
 
     try {
@@ -939,8 +943,13 @@ export function ChatScreen({ navigation, route }: Props) {
         }
       }
 
+      if (resposta.tipo === 'CONVERSA' && resposta.recusouSalvar) {
+        salvarRecusado.current = true;
+      }
+
       if (resposta.tipo === 'LOOK') {
         lookJaSalvo.current = false;
+        salvarRecusado.current = false;
 
         lookPedido.current = [
           ...messages
@@ -1298,8 +1307,8 @@ export function ChatScreen({ navigation, route }: Props) {
         }
         onSecondaryPress={handleNaoSalvar}
         secondaryVariant="botao"
-        // Tocar fora do popup fecha, para quem abriu sem querer (pedido da
-        // Sophia, 10/11/2026); igual ao voltar do Android: fica no look, sem
+        // Tocar fora do popup fecha, para quem abriu sem querer; igual ao
+        // voltar do Android: fica no look, sem
         // decidir. No aviso de "já salvo", vale como o Ok.
         closeOnBackdropPress
         onClose={() => {
