@@ -7,11 +7,13 @@
 import React from 'react';
 import {
   Animated,
+  AppState,
   BackHandler,
   Dimensions,
   Easing,
   Keyboard,
   KeyboardEvent,
+  Linking,
   PanResponder,
   Platform,
   ScrollView,
@@ -32,7 +34,12 @@ import { ZyraPopup } from '../components/ZyraPopup';
 import { useAuth } from '../contexts/AuthContext';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { ApiError } from '../services/api';
-import { obterLocalizacao } from '../services/localizacao';
+import {
+  Localizacao,
+  obterLocalizacao,
+  prepararLocalizacao,
+  ResultadoLocalizacao,
+} from '../services/localizacao';
 import {
   MensagemHistorico,
   PecaDoLook,
@@ -103,6 +110,66 @@ type DialogoSalvar =
    * do OK, volta para a Home.
    */
   | { tipo: 'jaSalvo'; saindo: boolean };
+
+type MotivoSemLocalizacao = Exclude<ResultadoLocalizacao['status'], 'OK'>;
+
+// Textos do aviso de localização, pelo motivo. NEGADA e DESLIGADA só se
+// resolvem nos Ajustes (o sistema não mostra o pop-up de novo); SEM_SINAL é o
+// GPS que não respondeu, e vale tentar outra vez.
+const AVISO_LOCALIZACAO: Record<
+  MotivoSemLocalizacao,
+  { titulo: string; mensagem: string; botao: string }
+> = {
+  NEGADA: {
+    titulo: 'Libere a localização',
+    mensagem:
+      'Para conferir a previsão do tempo e acertar o look no clima, a Zyra precisa da sua localização aproximada. Ative a localização do app nos Ajustes.',
+    botao: 'Abrir Ajustes',
+  },
+  DESLIGADA: {
+    titulo: 'Localização desligada',
+    mensagem:
+      Platform.OS === 'ios'
+        ? 'A localização do iPhone está desligada. Ligue em Ajustes > Privacidade e Segurança > Serviços de Localização para a Zyra conferir a previsão do tempo do seu look.'
+        : 'A localização do celular está desligada. Ligue para a Zyra conferir a previsão do tempo do seu look.',
+    botao: 'Abrir Ajustes',
+  },
+  SEM_SINAL: {
+    titulo: 'Não encontrei sua localização',
+    mensagem:
+      'O GPS não respondeu a tempo. Quer tentar de novo para eu conferir a previsão do tempo do seu look?',
+    botao: 'Tentar de novo',
+  },
+};
+
+/**
+ * Abre os Ajustes do app e espera a pessoa voltar. Se o app nem sair da
+ * frente (Ajustes não abriu), segue depois de 1,5 s, sem travar o envio.
+ */
+function abrirAjustesEEsperarVolta() {
+  return new Promise<void>((resolve) => {
+    let saiu = false;
+    let terminou = false;
+    const terminar = () => {
+      if (terminou) return;
+      terminou = true;
+      assinatura.remove();
+      resolve();
+    };
+    const assinatura = AppState.addEventListener('change', (estado) => {
+      if (estado !== 'active') {
+        saiu = true;
+        return;
+      }
+      if (saiu) terminar();
+    });
+
+    Linking.openSettings().catch(terminar);
+    setTimeout(() => {
+      if (!saiu) terminar();
+    }, 1_500);
+  });
+}
 
 const TITULO_JA_SALVO = 'Esse look já está salvo';
 const MENSAGEM_JA_SALVO =
@@ -200,6 +267,70 @@ export function ChatScreen({ navigation, route }: Props) {
       text: 'Qual a ocasião para hoje?',
     },
   ]);
+  // Aviso de localização (30/11/2026): aparece só quando os pop-ups do
+  // sistema não resolvem. O envio fica esperando a escolha da pessoa.
+  const [avisoLocalizacao, setAvisoLocalizacao] =
+    React.useState<MotivoSemLocalizacao | null>(null);
+  const respostaDoAvisoLocalizacao = React.useRef<
+    ((localizacao: Localizacao | null) => void) | null
+  >(null);
+  // "Continuar sem" vale para o resto da conversa: o aviso não volta.
+  const seguiuSemLocalizacao = React.useRef(false);
+
+  // Ao abrir o chat: o pop-up de permissão do sistema aparece antes de a
+  // pessoa digitar, e o GPS já está pronto quando ela enviar.
+  React.useEffect(() => {
+    prepararLocalizacao();
+
+    // Chat fechado com o aviso aberto: o envio que esperava não fica parado.
+    const aoSair = respostaDoAvisoLocalizacao;
+    return () => {
+      aoSair.current?.(null);
+      aoSair.current = null;
+    };
+  }, []);
+
+  /**
+   * A localização para o pedido. Se o sistema não a deu, mostra o aviso com o
+   * caminho certo (Ajustes ou tentar de novo) e espera a escolha; o look só
+   * sai sem previsão quando a pessoa escolhe "Continuar sem".
+   */
+  const garantirLocalizacao = async (): Promise<Localizacao | null> => {
+    const resultado = await obterLocalizacao();
+
+    if (resultado.status === 'OK') {
+      return resultado.localizacao;
+    }
+
+    if (seguiuSemLocalizacao.current || !isMounted.current) {
+      return null;
+    }
+
+    return new Promise((resolve) => {
+      respostaDoAvisoLocalizacao.current = resolve;
+      setAvisoLocalizacao(resultado.status);
+    });
+  };
+
+  const responderAvisoLocalizacao = (localizacao: Localizacao | null) => {
+    setAvisoLocalizacao(null);
+    if (!localizacao) seguiuSemLocalizacao.current = true;
+    respostaDoAvisoLocalizacao.current?.(localizacao);
+    respostaDoAvisoLocalizacao.current = null;
+  };
+
+  const tentarLocalizacaoDeNovo = async (abrirAjustes: boolean) => {
+    setAvisoLocalizacao(null);
+
+    if (abrirAjustes) {
+      await abrirAjustesEEsperarVolta();
+    }
+
+    const resultado = await obterLocalizacao();
+    responderAvisoLocalizacao(
+      resultado.status === 'OK' ? resultado.localizacao : null,
+    );
+  };
 
   React.useEffect(() => {
     const listenerId = panelTranslateY.addListener(({ value }) => {
@@ -761,8 +892,9 @@ export function ChatScreen({ navigation, route }: Props) {
     setTimeout(() => inputRef.current?.clear(), 150);
 
     try {
-      // Na primeira mensagem, o sistema pede a permissão de localização.
-      const localizacao = await obterLocalizacao();
+      // A previsão do tempo depende da localização: sem ela, o chat tenta
+      // os pop-ups do sistema e, se preciso, mostra o aviso.
+      const localizacao = await garantirLocalizacao();
       const resposta = await sugerirLook(
         {
           mensagem: normalizedText,
@@ -1094,6 +1226,28 @@ export function ChatScreen({ navigation, route }: Props) {
       </Animated.View>
 
       <PecaExpandida peca={pecaAberta} onClose={() => setPecaAberta(null)} />
+
+      {/* Só aparece durante um envio, nunca junto com o popup de salvar. */}
+      <ZyraPopup
+        visible={Boolean(avisoLocalizacao)}
+        variant="info"
+        title={
+          avisoLocalizacao ? AVISO_LOCALIZACAO[avisoLocalizacao].titulo : ''
+        }
+        message={
+          avisoLocalizacao ? AVISO_LOCALIZACAO[avisoLocalizacao].mensagem : ''
+        }
+        buttonText={
+          avisoLocalizacao ? AVISO_LOCALIZACAO[avisoLocalizacao].botao : ''
+        }
+        onConfirm={() =>
+          void tentarLocalizacaoDeNovo(avisoLocalizacao !== 'SEM_SINAL')
+        }
+        secondaryButtonText="Continuar sem"
+        onSecondaryPress={() => responderAvisoLocalizacao(null)}
+        secondaryVariant="botao"
+        onClose={() => responderAvisoLocalizacao(null)}
+      />
 
       {/* Um popup só, que troca de conteúdo: no iOS, um Modal abrindo
             enquanto outro fecha às vezes não aparece. */}
