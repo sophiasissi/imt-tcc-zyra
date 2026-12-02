@@ -13,6 +13,7 @@ import { RootStackParamList } from '../navigation/AppNavigator';
 import { apiRequest } from '../services/api';
 import { theme } from '../styles/theme';
 import { useAuth } from '../contexts/AuthContext';
+import { useEntrarComGoogle } from '../hooks/useEntrarComGoogle';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 
@@ -55,6 +56,7 @@ async function carregarPerfil(accessToken: string) {
 
 export function LoginScreen({ navigation, route }: Props) {
   const { signIn } = useAuth();
+  const google = useEntrarComGoogle(navigation);
 
   const [email, setEmail] = useState(route.params?.email ?? '');
   const [senha, setSenha] = useState('');
@@ -178,14 +180,9 @@ export function LoginScreen({ navigation, route }: Props) {
   }
 
   function handleGoogleLogin() {
-    setPopup({
-      variant: 'info',
-      title: 'Em breve',
-      message:
-        'O login com Google ainda não está integrado. Entre usando email e senha.',
-      buttonText: 'Entendi',
-      showCloseButton: true,
-    });
+    // Sem a versão dos Termos: quem ainda não tem conta vai aceitá-los no
+    // cadastro antes de a conta ser criada.
+    void google.entrar();
   }
 
   function handleForgotPassword() {
@@ -211,12 +208,16 @@ export function LoginScreen({ navigation, route }: Props) {
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="Entrar com Google"
+          accessibilityState={{ disabled: google.entrando || isLoading }}
           activeOpacity={0.84}
-          style={styles.googleButton}
+          disabled={google.entrando || isLoading}
+          style={[styles.googleButton, google.entrando && styles.desativado]}
           onPress={handleGoogleLogin}
         >
           <GoogleIcon width={20} height={20} />
-          <Text style={styles.googleText}>Entrar com Google</Text>
+          <Text style={styles.googleText}>
+            {google.entrando ? 'Entrando...' : 'Entrar com Google'}
+          </Text>
         </TouchableOpacity>
 
         <View style={styles.dividerRow}>
@@ -286,6 +287,15 @@ export function LoginScreen({ navigation, route }: Props) {
           onClose={closePopup}
         />
       ) : null}
+
+      {google.popup ? (
+        <ZyraPopup
+          visible
+          {...google.popup}
+          onConfirm={google.popup.onConfirm ?? google.fecharPopup}
+          onClose={google.fecharPopup}
+        />
+      ) : null}
     </>
   );
 }
@@ -293,6 +303,9 @@ export function LoginScreen({ navigation, route }: Props) {
 const styles = StyleSheet.create({
   content: {
     paddingTop: 34,
+  },
+  desativado: {
+    opacity: 0.6,
   },
   googleButton: {
     height: 58,

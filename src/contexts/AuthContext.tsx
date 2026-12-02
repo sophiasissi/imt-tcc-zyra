@@ -23,6 +23,7 @@ import {
   saveCachedProfile,
   StoredAuthTokens,
 } from '../services/authStorage';
+import { eContaGoogle } from '../services/loginGoogle';
 
 export type UserProfile = {
   id: string;
@@ -52,6 +53,8 @@ type AuthContextData = {
   user: UserProfile | null;
   isRestoringSession: boolean;
   isAuthenticated: boolean;
+  /** Entrou pelo Google: não tem senha (sem "Alterar senha"; excluir sem senha). */
+  contaGoogle: boolean;
   signIn: (tokens: StoredAuthTokens, user: UserProfile) => Promise<void>;
   signOut: () => Promise<void>;
   refreshSession: () => Promise<StoredAuthTokens | null>;
@@ -72,6 +75,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [isRestoringSession, setIsRestoringSession] = useState(true);
 
   const isAuthenticated = Boolean(tokens?.accessToken && user);
+  const contaGoogle = useMemo(
+    () => eContaGoogle(tokens?.accessToken),
+    [tokens?.accessToken],
+  );
 
   /**
    * Tokens em uso, para a renovação no meio do uso. O keychain é só a cópia
@@ -371,6 +378,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       user,
       isRestoringSession,
       isAuthenticated,
+      contaGoogle,
       signIn,
       signOut,
       refreshSession,
@@ -381,6 +389,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       user,
       isRestoringSession,
       isAuthenticated,
+      contaGoogle,
       signIn,
       signOut,
       refreshSession,

@@ -35,6 +35,7 @@ import { LookDetalheScreen } from '../screens/LookDetalheScreen';
 import { LookSalvo } from '../services/looksApi';
 import { TipoDeImagem } from '../utils/photoUpload';
 import type { TipoDaFoto } from '../services/visionApi';
+import type { ContaGoogle } from '../services/loginGoogle';
 
 import { GeneroCadastro, TipoDaltonismoCadastro } from '../constants/perfil';
 
@@ -43,7 +44,11 @@ export type { GeneroCadastro, TipoDaltonismoCadastro };
 
 export type RootStackParamList = {
   Intro: undefined;
-  RegisterStart: undefined;
+  /**
+   * contaGoogle: a pessoa entrou com o Google na tela de login, mas ainda não
+   * tem conta; aqui ela aceita os Termos e a conta é criada sem novo login.
+   */
+  RegisterStart: { contaGoogle?: ContaGoogle } | undefined;
   /** Versão dos Termos marcada como aceita na RegisterStartScreen. */
   RegisterBasicInfo: { versaoTermosAceita: string };
 
