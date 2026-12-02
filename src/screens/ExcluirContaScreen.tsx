@@ -32,16 +32,17 @@ const VERMELHO = '#C62828';
  * A Apple permite pedir a senha de novo e uma confirmação, mas não exigir
  * e-mail, ligação ou atendimento. O back (DELETE /users/me) confere a senha,
  * apaga perfil, peças, looks e a conta no Cognito, e depois as fotos no S3.
+ * Quem entrou pelo Google não tem senha: a confirmação fica só no popup.
  */
 export function ExcluirContaScreen({ navigation }: Props) {
-  const { tokens, signOut } = useAuth();
+  const { tokens, signOut, contaGoogle } = useAuth();
 
   const [senha, setSenha] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [isExcluindo, setIsExcluindo] = useState(false);
   const [popup, setPopup] = useState<ZyraPopupConfig | null>(null);
 
-  const podeExcluir = senha.length > 0 && !isExcluindo;
+  const podeExcluir = (contaGoogle || senha.length > 0) && !isExcluindo;
 
   function pedirConfirmacao() {
     Keyboard.dismiss();
@@ -79,7 +80,7 @@ export function ExcluirContaScreen({ navigation }: Props) {
       await apiRequest('/users/me', {
         method: 'DELETE',
         token: accessToken,
-        body: JSON.stringify({ senha }),
+        body: JSON.stringify(contaGoogle ? {} : { senha }),
         // Apaga a conta e as fotos: pode passar do tempo padrão com muitas
         // peças.
         timeoutMs: 60_000,
@@ -154,36 +155,38 @@ export function ExcluirContaScreen({ navigation }: Props) {
           Essa ação não pode ser desfeita.
         </Text>
 
-        <View style={styles.campo}>
-          <ZyraInput
-            label="Para confirmar, digite sua senha"
-            value={senha}
-            onChangeText={setSenha}
-            secureTextEntry={!mostrarSenha}
-            autoCapitalize="none"
-            autoCorrect={false}
-            textContentType="password"
-            autoComplete="current-password"
-            editable={!isExcluindo}
-            rightAccessory={
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={
-                  mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'
-                }
-                activeOpacity={0.75}
-                hitSlop={8}
-                onPress={() => setMostrarSenha((atual) => !atual)}
-              >
-                {mostrarSenha ? (
-                  <EyeOpenIcon width={21} height={21} />
-                ) : (
-                  <EyeClosedIcon width={21} height={21} />
-                )}
-              </TouchableOpacity>
-            }
-          />
-        </View>
+        {contaGoogle ? null : (
+          <View style={styles.campo}>
+            <ZyraInput
+              label="Para confirmar, digite sua senha"
+              value={senha}
+              onChangeText={setSenha}
+              secureTextEntry={!mostrarSenha}
+              autoCapitalize="none"
+              autoCorrect={false}
+              textContentType="password"
+              autoComplete="current-password"
+              editable={!isExcluindo}
+              rightAccessory={
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'
+                  }
+                  activeOpacity={0.75}
+                  hitSlop={8}
+                  onPress={() => setMostrarSenha((atual) => !atual)}
+                >
+                  {mostrarSenha ? (
+                    <EyeOpenIcon width={21} height={21} />
+                  ) : (
+                    <EyeClosedIcon width={21} height={21} />
+                  )}
+                </TouchableOpacity>
+              }
+            />
+          </View>
+        )}
       </AuthLayout>
 
       {popup ? (

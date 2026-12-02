@@ -105,7 +105,7 @@ function MenuItem({ title, icon, onPress, danger = false }: MenuItemProps) {
 }
 
 export function SettingsScreen({ navigation }: Props) {
-  const { signOut, user, tokens, updateUser } = useAuth();
+  const { signOut, user, tokens, updateUser, contaGoogle } = useAuth();
 
   const [exitModalVisible, setExitModalVisible] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -315,11 +315,14 @@ export function SettingsScreen({ navigation }: Props) {
               onPress={() => navigation.navigate('PersonalInfo')}
             />
 
-            <MenuItem
-              title="Alterar senha"
-              icon={<LockIcon width={24} height={24} />}
-              onPress={() => navigation.navigate('ChangePassword')}
-            />
+            {/* Quem entrou pelo Google não tem senha no ZYRA. */}
+            {contaGoogle ? null : (
+              <MenuItem
+                title="Alterar senha"
+                icon={<LockIcon width={24} height={24} />}
+                onPress={() => navigation.navigate('ChangePassword')}
+              />
+            )}
 
             {/* Na seção Conta, fácil de achar: a LGPD pede exercício
                 facilitado dos direitos (arts. 8º §5º, 9º e 18), e a App Store,
