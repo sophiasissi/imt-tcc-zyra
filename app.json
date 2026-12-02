@@ -2,6 +2,7 @@
   "expo": {
     "name": "imt-tcc-zyra",
     "slug": "imt-tcc-zyra",
+    "scheme": "zyra",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -28,7 +29,8 @@
         {
           "locationWhenInUsePermission": "O ZYRA usa sua localização para ver a previsão do tempo e sugerir looks adequados ao clima."
         }
-      ]
+      ],
+      "expo-web-browser"
     ]
   }
 }
